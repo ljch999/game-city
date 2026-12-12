@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>都市人生 · AI Game</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;background:#78a85a}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.card{background:#111a;padding:9px 12px;border:1px solid #ffffff22;border-radius:12px;backdrop-filter:blur(8px);font-size:13px}
+#hint{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:#111c;padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
+#joy{position:fixed;left:18px;bottom:22px;width:132px;height:132px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff30}
+#knob{position:absolute;left:41px;top:41px;width:48px;height:48px;border-radius:50%;background:#ffffff70}
+#actions{position:fixed;right:18px;bottom:25px;display:flex;flex-direction:column;gap:10px}
+button{border:0;color:white;background:#111c;border:1px solid #ffffff33;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14px}
+button:active{transform:scale(.96);background:#fff3}
+#panel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(420px,82vw);padding:12px 15px;background:#111d;border:1px solid #ffffff22;border-radius:15px;text-align:center;font-size:13px;display:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="card">💰 资产：<b id="money">¥100,000</b></div><div class="card">📍 <span id="place">城市中心</span></div><div class="card">🕐 <span id="time">08:00</span></div></div>
+<div id="hint">左下摇杆移动 · 靠近 NPC 或车辆互动</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="actions"><button id="work">💼 工作赚钱</button><button id="interact">🤝 互动</button></div>
+<div id="panel"></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),moneyEl=document.getElementById('money'),placeEl=document.getElementById('place'),timeEl=document.getElementById('time'),panel=document.getElementById('panel');
+let W,H,dpr, money=100000, t=8*60, last=performance.now(), msgTimer=0;
+const player={x:0,y:0,r:13,speed:2.7};
+const npcs=[{x:180,y:160,name:'林雨晴',job:'商务顾问'},{x:-210,y:120,name:'陈浩',job:'豪车经销商'},{x:240,y:-180,name:'王经理',job:'地产经纪'},{x:-180,y:-210,name:'小李',job:'咖啡店老板'}];
+const cars=[{x:105,y:35,col:0},{x:-85,y:-75,col:1},{x:330,y:100,col:2}];
+function resize(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}resize();addEventListener('resize',resize);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0,active:false};
+const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
+function joyMove(e){const r=joyEl.getBoundingClientRect(),x=e.clientX-r.left-66,y=e.clientY-r.top-66,d=Math.hypot(x,y),m=48;joy.x=x/(Math.max(d,m)),joy.y=y/(Math.max(d,m));knob.style.transform=`translate(${Math.max(-48,Math.min(48,x))}px,${Math.max(-48,Math.min(48,y))}px)`}
+joyEl.addEventListener('pointerdown',e=>{joy.active=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});joyEl.addEventListener('pointermove',e=>joy.active&&joyMove(e));joyEl.addEventListener('pointerup',()=>{joy.active=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'});
+function near(list,dist=70){let best=null,bd=dist;for(const a of list){const d=Math.hypot(player.x-a.x,player.y-a.y);if(d<bd){bd=d;best=a}}return best}
+function interact(){const n=near(npcs);const car=near(cars);if(n){money+=Math.floor(500+Math.random()*1800);show('与 '+n.name+'（'+n.job+'）交流，获得商业机会 +¥'+moneyFmt(money>0?Math.floor(500+Math.random()*1800):0));}else if(car){money-=500;show('你体验了一辆豪车，消费 ¥500。');}else show('附近没有可以互动的对象。')}
+function work(){const gain=Math.floor(800+Math.random()*2200);money+=gain;show('完成一项城市任务，收入 +¥'+gain)}
+function moneyFmt(n){return n.toLocaleString('zh-CN')}
+document.getElementById('interact').onclick=interact;document.getElementById('work').onclick=work;
+function show(s){panel.textContent=s;panel.style.display='block';msgTimer=2.5}
+function worldToScreen(x,y){return [W/2+(x-player.x),H/2+(y-player.y)]}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#79a95c';ctx.fillRect(0,0,W,H);
+const grid=70,ox=((W/2-player.x)%grid+grid)%grid,oy=((H/2-player.y)%grid+grid)%grid;
+ctx.strokeStyle='#ffffff18';ctx.lineWidth=2;for(let x=ox;x<W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=oy;y<H;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+function rect(x,y,w,h,fill,label){let [sx,sy]=worldToScreen(x,y);ctx.fillStyle=fill;ctx.fillRect(sx,sy,w,h);ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText(label,sx+8,sy+20)}
+rect(-350,-280,250,180,'#5e7890','🏢 商业区');rect(120,-300,260,190,'#b58a63','🏠 豪宅区');rect(-330,80,230,180,'#5d9361','🌳 中央公园');
+cars.forEach((a,i)=>{let[sx,sy]=worldToScreen(a.x,a.y);ctx.fillStyle=['#d43d3d','#20252b','#d4b24c'][i];ctx.fillRect(sx-20,sy-10,40,20);ctx.fillStyle='#9fd';ctx.fillRect(sx-10,sy-7,20,6);});
+npcs.forEach(n=>{let[sx,sy]=worldToScreen(n.x,n.y);ctx.fillStyle='#ffd2b3';ctx.beginPath();ctx.arc(sx,sy,10,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(sx-9,sy+8,18,18);ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(n.name,sx,sy-18);ctx.textAlign='left'});
+let [px,py]=worldToScreen(player.x,player.y);ctx.fillStyle='#4aa3ff';ctx.beginPath();ctx.arc(px,py,player.r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px-4,py-3,2,0,7);ctx.arc(px+4,py-3,2,0,7);ctx.fill();
+}
+function update(dt){let dx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x,dy=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0)+joy.y;let d=Math.hypot(dx,dy);if(d){dx/=d;dy/=d;player.x+=dx*player.speed*dt*60;player.y+=dy*player.speed*dt*60}t+=dt*2;if(t>=1440)t-=1440;moneyEl.textContent='¥'+moneyFmt(money);timeEl.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');let n=near(npcs,90);placeEl.textContent=n?n.name+'附近':(player.x>120&&player.y<-100?'豪宅区':player.x<-100&&player.y>70?'中央公园':'城市中心');if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)panel.style.display='none'}}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body></html>
