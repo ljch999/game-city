@@ -18,7 +18,7 @@ button:active{transform:scale(.95)}
 #panel{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,78vw);padding:11px 14px;background:#111d;border:1px solid #ffffff22;border-radius:15px;text-align:center;font-size:13px;display:none;z-index:20}
 #cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;opacity:.35;z-index:4}
 #cross:before,#cross:after{content:"";position:absolute;background:#fff}
-#cross:before{width:18px;height:2px;top:8px}.cross:after{height:18px;width:2px;left:8px}
+#cross:before{width:18px;height:2px;top:8px}#cross:after{height:18px;width:2px;left:8px}
 </style>
 </head>
 <body>
@@ -34,8 +34,8 @@ const moneyEl=document.getElementById('money'),placeEl=document.getElementById('
 let money=100000, gameMinutes=480, msgTimer=0;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x79a9d0); scene.fog=new THREE.Fog(0x79a9d0,45,180);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+let renderer; try { renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false}); } catch(e) { document.body.innerHTML='<div style="padding:30px;text-align:center;font-size:20px">当前设备暂不支持3D加速<br><br>请用 Safari/Chrome 最新版打开</div>'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,1)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=false; document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbfe6ff,0x527044,2.1));
 const sun=new THREE.DirectionalLight(0xffffff,2.3); sun.position.set(30,60,20); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0x5f944f,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
