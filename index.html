@@ -29,7 +29,7 @@ for(let i=0;i<90;i++){let x=(Math.random()-.5)*250,z=(Math.random()-.5)*650;if(M
 const mist=new THREE.Group();scene.add(mist);for(let i=0;i<55;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*5,8,8),new THREE.MeshBasicMaterial({color:0xeef8f2,transparent:true,opacity:.035}));m.position.set((Math.random()-.5)*180,3+Math.random()*18,(Math.random()-.5)*600);mist.add(m)}
 const flowers=new THREE.Group();world.add(flowers);for(let i=0;i<300;i++){let x=(Math.random()-.5)*210,z=(Math.random()-.5)*620;if(Math.abs(x)<19)continue;let f=new THREE.Mesh(new THREE.SphereGeometry(.13,5,5),mat([0xf6e7a0,0xdba4c7,0xe7e5d0][i%3]));f.position.set(x,1+Math.random()*.5,z);flowers.add(f)}
 let season='summer';const palettes={spring:[0x789d5b,0x9cc878],summer:[0x456d49,0x6f8f55],autumn:[0x9b633d,0xb98748],winter:[0x66786d,0xd2ddd7]};
-function setSeason(s){season=s;let p=palettes[s];ground.material.color.setHex(p[1]);trees.forEach((g,i)=>g.children.slice(1).forEach(c=>c.material.color.setHex(p[0]));scene.fog.color.setHex(s==='winter'?0xd5e0df:0xb8d4ca)}
+function setSeason(s){season=s;let p=palettes[s];ground.material.color.setHex(p[1]);trees.forEach((g,i)=>g.children.slice(1).forEach(c=>c.material.color.setHex(p[0])));scene.fog.color.setHex(s==='winter'?0xd5e0df:0xb8d4ca)}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('on'));b.classList.add('on');setSeason(b.dataset.s)});
 document.getElementById('gold').onclick=()=>{sun.color.set(0xffc47a);sun.intensity=2.6;scene.fog.color.set(0xd7b98e)};
 let yaw=0,pitch=-.16,moveX=0,moveY=0,lookId=null,lastX=0,lastY=0;
