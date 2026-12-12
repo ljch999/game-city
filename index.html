@@ -1,41 +1,113 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>森林溪谷 · 四季风景</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Forest Walk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>" />
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d7d0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}canvas{display:block;touch-action:none}
-#title{position:fixed;left:16px;top:14px;z-index:5;padding:12px 15px;border-radius:18px;background:rgba(250,247,235,.78);backdrop-filter:blur(12px);box-shadow:0 8px 30px #294c3a22;color:#294334}#title b{display:block;font-size:20px}#title span{font-size:11px;opacity:.65}
-#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;padding:7px;border-radius:20px;background:#f7f3e6cc;backdrop-filter:blur(12px);box-shadow:0 8px 30px #294c3a22}button{border:0;border-radius:14px;padding:9px 12px;background:#ffffff80;color:#355444;font-size:12px}button.on{background:#6f9674;color:white}
-#stick{display:none;position:fixed;left:22px;bottom:34px;width:112px;height:112px;border-radius:50%;background:#ffffff35;border:2px solid #ffffff55;z-index:10;touch-action:none}#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#ffffffaa;box-shadow:0 4px 18px #234a3322}
-#look{display:none;position:fixed;right:0;top:0;width:58%;height:100%;z-index:9;touch-action:none}
-@media(max-width:800px){#stick,#look{display:block}#bar{left:50%;bottom:10px;max-width:92vw;overflow:auto}#title{top:10px;left:10px}#title b{font-size:17px}#bar button{padding:8px 9px;font-size:11px}}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#c8ddd5;z-index:20;color:#355444;font-size:15px}
-</style></head><body><div id="loading">正在生成森林溪谷……</div><div id="title"><b>森林溪谷</b><span>四季水彩风景 · 自由漫游</span></div>
-<div id="bar"><button class="on" data-s="summer">夏</button><button data-s="spring">春</button><button data-s="autumn">秋</button><button data-s="winter">冬</button><button id="gold">金色夕阳</button></div>
-<div id="stick"><div id="knob"></div></div><div id="look"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0xb8d4ca,.0028);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900);camera.position.set(0,12,28);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-const hemi=new THREE.HemisphereLight(0xeaf7ef,0x52644b,1.35);scene.add(hemi);const sun=new THREE.DirectionalLight(0xfff2cf,2.0);sun.position.set(-60,90,35);sun.castShadow=true;scene.add(sun);
-const world=new THREE.Group();scene.add(world);
-function mat(c,rough=1){return new THREE.MeshLambertMaterial({color:c,roughness:rough})}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700,80,80),mat(0x6f8f55));ground.rotation.x=-Math.PI/2;world.add(ground);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(34,700),new THREE.MeshPhongMaterial({color:0x6daeb0,transparent:true,opacity:.78,shininess:90}));water.rotation.x=-Math.PI/2;water.position.y=.18;world.add(water);
-for(let i=0;i<18;i++){let x=(i-9)*2.7;let z=-300+i*34;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*3,1),mat(0x8f9c8e));rock.position.set(x+(Math.random()-.5)*14,.8,z+(Math.random()-.5)*10);rock.scale.y=.6;world.add(rock)}
-const trees=[];
-function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,5,7),mat(0x70533c));trunk.position.y=2.5;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){let c=new THREE.Mesh(new THREE.ConeGeometry(3.5-i*.45,5-i*.55,8),mat(0x456d49));c.position.y=5+i*2.0;c.castShadow=true;g.add(c)}world.add(g);trees.push(g)}
-for(let i=0;i<220;i++){let side=Math.random()<.5?-1:1;let z=(Math.random()-.5)*650;let x=side*(24+Math.random()*115);tree(x,z,.65+Math.random()*1.1)}
-for(let i=0;i<90;i++){let x=(Math.random()-.5)*250,z=(Math.random()-.5)*650;if(Math.abs(x)>20)tree(x,z,.45+Math.random()*.65)}
-const mist=new THREE.Group();scene.add(mist);for(let i=0;i<55;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*5,8,8),new THREE.MeshBasicMaterial({color:0xeef8f2,transparent:true,opacity:.035}));m.position.set((Math.random()-.5)*180,3+Math.random()*18,(Math.random()-.5)*600);mist.add(m)}
-const flowers=new THREE.Group();world.add(flowers);for(let i=0;i<300;i++){let x=(Math.random()-.5)*210,z=(Math.random()-.5)*620;if(Math.abs(x)<19)continue;let f=new THREE.Mesh(new THREE.SphereGeometry(.13,5,5),mat([0xf6e7a0,0xdba4c7,0xe7e5d0][i%3]));f.position.set(x,1+Math.random()*.5,z);flowers.add(f)}
-let season='summer';const palettes={spring:[0x789d5b,0x9cc878],summer:[0x456d49,0x6f8f55],autumn:[0x9b633d,0xb98748],winter:[0x66786d,0xd2ddd7]};
-function setSeason(s){season=s;let p=palettes[s];ground.material.color.setHex(p[1]);trees.forEach((g,i)=>g.children.slice(1).forEach(c=>c.material.color.setHex(p[0])));scene.fog.color.setHex(s==='winter'?0xd5e0df:0xb8d4ca)}
-document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('on'));b.classList.add('on');setSeason(b.dataset.s)});
-document.getElementById('gold').onclick=()=>{sun.color.set(0xffc47a);sun.intensity=2.6;scene.fog.color.set(0xd7b98e)};
-let yaw=0,pitch=-.16,moveX=0,moveY=0,lookId=null,lastX=0,lastY=0;
-const stick=document.getElementById('stick'),knob=document.getElementById('knob');stick.addEventListener('touchstart',e=>{let t=e.changedTouches[0];moveX=moveY=0;e.preventDefault()},{passive:false});stick.addEventListener('touchmove',e=>{let r=stick.getBoundingClientRect(),t=e.changedTouches[0],dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),m=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveX=Math.cos(a)*m/38;moveY=Math.sin(a)*m/38;knob.style.transform='translate('+moveX*38+'px,'+moveY*38+'px)';e.preventDefault()},{passive:false});stick.addEventListener('touchend',()=>{moveX=moveY=0;knob.style.transform='translate(0,0)'});
-const look=document.getElementById('look');look.addEventListener('touchstart',e=>{let t=e.changedTouches[0];lookId=t.identifier;lastX=t.clientX;lastY=t.clientY;e.preventDefault()},{passive:false});look.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===lookId){yaw-= (t.clientX-lastX)*.006;pitch-= (t.clientY-lastY)*.004;pitch=Math.max(-.7,Math.min(.45,pitch));lastX=t.clientX;lastY=t.clientY}e.preventDefault()},{passive:false});
-const keys={};addEventListener('keydown',e=>keys[e.code]=1);addEventListener('keyup',e=>keys[e.code]=0);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05),f=keys.KeyW||keys.ArrowUp?-1:keys.KeyS||keys.ArrowDown?1:moveY*.7,r=keys.KeyD||keys.ArrowRight?1:keys.KeyA||keys.ArrowLeft?-1:moveX*.7;let speed=dt*18;camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*r*speed;camera.position.z+=Math.cos(yaw)*f*speed-Math.sin(yaw)*r*speed;camera.position.y=10+pitch*8;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;water.material.opacity=.72+.08*Math.sin(performance.now()*.001);mist.children.forEach((m,i)=>m.position.x+=Math.sin(performance.now()*.00015+i)*.002);renderer.render(scene,camera)}animate();setTimeout(()=>document.getElementById('loading').remove(),900);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a140c; font-family: Georgia, 'Times New Roman', serif; }
+  canvas { display: block; touch-action: none; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(12, 26, 14, 0.88), rgba(4, 10, 5, 0.97));
+    color: #dce8d2; text-align: center; transition: opacity 0.6s ease; padding: 20px;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay h1 { font-size: clamp(28px, 6vw, 52px); font-weight: normal; letter-spacing: 4px; margin-bottom: 10px; }
+  #overlay p.sub { font-style: italic; opacity: 0.75; margin-bottom: 28px; font-size: clamp(13px, 2.5vw, 17px); }
+  #start {
+    font-family: inherit; font-size: 18px; letter-spacing: 2px; cursor: pointer;
+    padding: 13px 42px; color: #eaf2e0; background: rgba(70, 110, 60, 0.35);
+    border: 1px solid rgba(180, 220, 160, 0.5); border-radius: 30px; transition: background 0.25s;
+  }
+  #start:hover:not(:disabled) { background: rgba(90, 140, 75, 0.55); }
+  #start:disabled { opacity: 0.55; cursor: wait; }
+  #controls { margin-top: 30px; font-size: 13px; line-height: 1.9; opacity: 0.65; }
+  #controls span { display: inline-block; padding: 0 10px; }
+  #hud {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 10;
+    display: flex; gap: 8px; opacity: 0; transition: opacity 0.5s; pointer-events: none;
+  }
+  #hud.visible { opacity: 1; pointer-events: auto; }
+  .wbtn {
+    font-family: inherit; font-size: 13px; cursor: pointer; color: #dbe6d0;
+    background: rgba(10, 22, 12, 0.55); border: 1px solid rgba(190, 220, 170, 0.25);
+    border-radius: 18px; padding: 7px 13px; backdrop-filter: blur(4px); transition: all 0.2s;
+  }
+  .wbtn:hover { background: rgba(50, 85, 45, 0.6); }
+  .wbtn b { opacity: 0.55; font-weight: normal; margin-right: 2px; }
+  .wbtn.active { background: rgba(95, 145, 80, 0.65); border-color: rgba(220, 245, 200, 0.6); }
+  #hint {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+    color: rgba(225, 238, 215, 0.55); font-size: 12px; letter-spacing: 1px;
+    opacity: 0; transition: opacity 0.5s; pointer-events: none; text-align: center;
+  }
+  #hint.visible { opacity: 1; }
+  #qual {
+    position: fixed; top: 10px; right: 10px; z-index: 10; display: flex; gap: 4px;
+    opacity: 0; transition: opacity 0.5s; pointer-events: none;
+  }
+  #qual.visible { opacity: 1; pointer-events: auto; }
+  .qbtn {
+    font-family: inherit; font-size: 11px; cursor: pointer; color: #cfdac4;
+    background: rgba(10, 22, 12, 0.5); border: 1px solid rgba(190, 220, 170, 0.2);
+    border-radius: 12px; padding: 4px 9px; backdrop-filter: blur(4px);
+  }
+  .qbtn.active { background: rgba(95, 145, 80, 0.6); border-color: rgba(220, 245, 200, 0.55); }
+  #rotate { display: none; margin-top: 18px; font-size: 14px; color: #f0d888; }
+  body.touch #rotate { display: none; }
+  @media (orientation: portrait) { body.touch #rotate { display: block; } }
+  @media (max-width: 640px) { #controls .desktop { display: none; } }
+  @media (min-width: 641px) { #controls .mobile { display: none; } }
+  /* Landscape phones: compact HUD so it does not cover the view */
+  @media (max-height: 500px) {
+    #hud { bottom: 6px; gap: 5px; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    .wbtn { font-size: 11px; padding: 5px 9px; border-radius: 14px; }
+    #overlay h1 { margin-bottom: 4px; }
+    #overlay p.sub { margin-bottom: 12px; }
+    #start { padding: 9px 30px; font-size: 15px; }
+    #controls { margin-top: 12px; font-size: 11px; line-height: 1.6; }
+  }
+  @media (max-width: 380px) { .wbtn { font-size: 11px; padding: 6px 8px; } }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <h1>FOREST WALK</h1>
+  <p class="sub">a dream of dense trees and clear water</p>
+  <button id="start" disabled>Growing the forest&hellip;</button>
+  <div id="controls">
+    <span class="desktop">WASD or Arrows: walk &nbsp;|&nbsp; Mouse: look around</span><br class="desktop" />
+    <span class="desktop">Space / C: swim up and down in the pond &nbsp;|&nbsp; 1 to 6: weather &nbsp;|&nbsp; M: mute &nbsp;|&nbsp; Q: quality</span>
+    <span class="mobile">Left half: drag to walk &nbsp;|&nbsp; Right half: drag to look</span><br class="mobile" />
+    <span class="mobile">Walk into the pond to swim. Use the buttons below for weather.</span>
+  </div>
+  <div id="rotate">Tip: rotate your phone to landscape for the best view</div>
+</div>
+<div id="hint" class="visible"></div>
+<div id="qual">
+  <button class="qbtn" data-q="auto">Auto</button>
+  <button class="qbtn" data-q="high">High</button>
+  <button class="qbtn" data-q="medium">Med</button>
+  <button class="qbtn" data-q="low">Low</button>
+</div>
+<div id="hud">
+  <button class="wbtn" data-w="sunny"><b>1</b> ☀ Sunny</button>
+  <button class="wbtn" data-w="sunset"><b>2</b> 🌅 Sunset</button>
+  <button class="wbtn" data-w="overcast"><b>3</b> ☁ Overcast</button>
+  <button class="wbtn" data-w="rain"><b>4</b> 🌧 Rain</button>
+  <button class="wbtn" data-w="snow"><b>5</b> ❄ Snow</button>
+  <button class="wbtn" data-w="night"><b>6</b> 🌙 Night</button>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
