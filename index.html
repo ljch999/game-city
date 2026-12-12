@@ -1,113 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Forest Walk</title>
+<title>森林漫游</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>" />
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a140c; font-family: Georgia, 'Times New Roman', serif; }
-  canvas { display: block; touch-action: none; }
-  #overlay {
-    position: fixed; inset: 0; z-index: 20;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, rgba(12, 26, 14, 0.88), rgba(4, 10, 5, 0.97));
-    color: #dce8d2; text-align: center; transition: opacity 0.6s ease; padding: 20px;
-  }
-  #overlay.hidden { opacity: 0; pointer-events: none; }
-  #overlay h1 { font-size: clamp(28px, 6vw, 52px); font-weight: normal; letter-spacing: 4px; margin-bottom: 10px; }
-  #overlay p.sub { font-style: italic; opacity: 0.75; margin-bottom: 28px; font-size: clamp(13px, 2.5vw, 17px); }
-  #start {
-    font-family: inherit; font-size: 18px; letter-spacing: 2px; cursor: pointer;
-    padding: 13px 42px; color: #eaf2e0; background: rgba(70, 110, 60, 0.35);
-    border: 1px solid rgba(180, 220, 160, 0.5); border-radius: 30px; transition: background 0.25s;
-  }
-  #start:hover:not(:disabled) { background: rgba(90, 140, 75, 0.55); }
-  #start:disabled { opacity: 0.55; cursor: wait; }
-  #controls { margin-top: 30px; font-size: 13px; line-height: 1.9; opacity: 0.65; }
-  #controls span { display: inline-block; padding: 0 10px; }
-  #hud {
-    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 10;
-    display: flex; gap: 8px; opacity: 0; transition: opacity 0.5s; pointer-events: none;
-  }
-  #hud.visible { opacity: 1; pointer-events: auto; }
-  .wbtn {
-    font-family: inherit; font-size: 13px; cursor: pointer; color: #dbe6d0;
-    background: rgba(10, 22, 12, 0.55); border: 1px solid rgba(190, 220, 170, 0.25);
-    border-radius: 18px; padding: 7px 13px; backdrop-filter: blur(4px); transition: all 0.2s;
-  }
-  .wbtn:hover { background: rgba(50, 85, 45, 0.6); }
-  .wbtn b { opacity: 0.55; font-weight: normal; margin-right: 2px; }
-  .wbtn.active { background: rgba(95, 145, 80, 0.65); border-color: rgba(220, 245, 200, 0.6); }
-  #hint {
-    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
-    color: rgba(225, 238, 215, 0.55); font-size: 12px; letter-spacing: 1px;
-    opacity: 0; transition: opacity 0.5s; pointer-events: none; text-align: center;
-  }
-  #hint.visible { opacity: 1; }
-  #qual {
-    position: fixed; top: 10px; right: 10px; z-index: 10; display: flex; gap: 4px;
-    opacity: 0; transition: opacity 0.5s; pointer-events: none;
-  }
-  #qual.visible { opacity: 1; pointer-events: auto; }
-  .qbtn {
-    font-family: inherit; font-size: 11px; cursor: pointer; color: #cfdac4;
-    background: rgba(10, 22, 12, 0.5); border: 1px solid rgba(190, 220, 170, 0.2);
-    border-radius: 12px; padding: 4px 9px; backdrop-filter: blur(4px);
-  }
-  .qbtn.active { background: rgba(95, 145, 80, 0.6); border-color: rgba(220, 245, 200, 0.55); }
-  #rotate { display: none; margin-top: 18px; font-size: 14px; color: #f0d888; }
-  body.touch #rotate { display: none; }
-  @media (orientation: portrait) { body.touch #rotate { display: block; } }
-  @media (max-width: 640px) { #controls .desktop { display: none; } }
-  @media (min-width: 641px) { #controls .mobile { display: none; } }
-  /* Landscape phones: compact HUD so it does not cover the view */
-  @media (max-height: 500px) {
-    #hud { bottom: 6px; gap: 5px; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-    .wbtn { font-size: 11px; padding: 5px 9px; border-radius: 14px; }
-    #overlay h1 { margin-bottom: 4px; }
-    #overlay p.sub { margin-bottom: 12px; }
-    #start { padding: 9px 30px; font-size: 15px; }
-    #controls { margin-top: 12px; font-size: 11px; line-height: 1.6; }
-  }
-  @media (max-width: 380px) { .wbtn { font-size: 11px; padding: 6px 8px; } }
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;background:#0a140c;font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}canvas{display:block;touch-action:none}
+#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(12,26,14,.88),rgba(4,10,5,.97));color:#dce8d2;text-align:center;transition:opacity .6s ease;padding:20px}
+#overlay.hidden{opacity:0;pointer-events:none}#overlay h1{font-size:clamp(28px,6vw,52px);font-weight:normal;letter-spacing:4px;margin-bottom:10px}#overlay p.sub{opacity:.75;margin-bottom:28px;font-size:clamp(13px,2.5vw,17px)}
+#start{font-family:inherit;font-size:18px;letter-spacing:2px;cursor:pointer;padding:13px 42px;color:#eaf2e0;background:rgba(70,110,60,.35);border:1px solid rgba(180,220,160,.5);border-radius:30px}#start:disabled{opacity:.55;cursor:wait}
+#controls{margin-top:30px;font-size:13px;line-height:1.9;opacity:.65}#controls span{display:inline-block;padding:0 10px}
+#hud{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;display:flex;gap:8px;opacity:0;transition:opacity .5s;pointer-events:none}.visible{opacity:1!important;pointer-events:auto!important}
+.wbtn{font-family:inherit;font-size:13px;cursor:pointer;color:#dbe6d0;background:rgba(10,22,12,.55);border:1px solid rgba(190,220,170,.25);border-radius:18px;padding:7px 13px;backdrop-filter:blur(4px)}.wbtn b{opacity:.55;font-weight:normal;margin-right:2px}
+#hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;color:rgba(225,238,215,.55);font-size:12px;letter-spacing:1px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center}
+#qual{position:fixed;top:10px;right:10px;z-index:10;display:flex;gap:4px;opacity:0;transition:opacity .5s;pointer-events:none}.qbtn{font-family:inherit;font-size:11px;cursor:pointer;color:#cfdac4;background:rgba(10,22,12,.5);border:1px solid rgba(190,220,170,.2);border-radius:12px;padding:4px 9px}
+#rotate{display:none;margin-top:18px;font-size:14px;color:#f0d888}@media(max-width:640px){#controls .desktop{display:none}}@media(min-width:641px){#controls .mobile{display:none}}@media(orientation:portrait){body.touch #rotate{display:block}}@media(max-height:500px){#hud{bottom:6px;gap:5px}.wbtn{font-size:11px;padding:5px 9px}.qbtn{font-size:10px}#overlay p.sub{margin-bottom:12px}#start{padding:9px 30px;font-size:15px}#controls{margin-top:12px;font-size:11px}}
 </style>
 </head>
 <body>
 <div id="overlay">
-  <h1>FOREST WALK</h1>
-  <p class="sub">a dream of dense trees and clear water</p>
-  <button id="start" disabled>Growing the forest&hellip;</button>
-  <div id="controls">
-    <span class="desktop">WASD or Arrows: walk &nbsp;|&nbsp; Mouse: look around</span><br class="desktop" />
-    <span class="desktop">Space / C: swim up and down in the pond &nbsp;|&nbsp; 1 to 6: weather &nbsp;|&nbsp; M: mute &nbsp;|&nbsp; Q: quality</span>
-    <span class="mobile">Left half: drag to walk &nbsp;|&nbsp; Right half: drag to look</span><br class="mobile" />
-    <span class="mobile">Walk into the pond to swim. Use the buttons below for weather.</span>
-  </div>
-  <div id="rotate">Tip: rotate your phone to landscape for the best view</div>
+<h1>森林漫游</h1>
+<p class="sub">走进茂密森林，探索清澈的水域</p>
+<button id="start" disabled>森林正在生成……</button>
+<div id="controls">
+<span class="desktop">WASD 或方向键：移动　|　鼠标：转动视角</span><br class="desktop"/>
+<span class="desktop">空格 / C：在水中上浮下潜　|　1～6：切换天气　|　M：静音　|　Q：画质</span>
+<span class="mobile">左半屏拖动：行走　|　右半屏拖动：转动视角</span><br class="mobile"/>
+<span class="mobile">走进池塘即可游泳，下方按钮可以切换天气。</span>
+</div>
+<div id="rotate">提示：横屏游玩可以获得更好的视野</div>
 </div>
 <div id="hint" class="visible"></div>
 <div id="qual">
-  <button class="qbtn" data-q="auto">Auto</button>
-  <button class="qbtn" data-q="high">High</button>
-  <button class="qbtn" data-q="medium">Med</button>
-  <button class="qbtn" data-q="low">Low</button>
+<button class="qbtn" data-q="auto">自动</button><button class="qbtn" data-q="high">高</button><button class="qbtn" data-q="medium">中</button><button class="qbtn" data-q="low">低</button>
 </div>
 <div id="hud">
-  <button class="wbtn" data-w="sunny"><b>1</b> ☀ Sunny</button>
-  <button class="wbtn" data-w="sunset"><b>2</b> 🌅 Sunset</button>
-  <button class="wbtn" data-w="overcast"><b>3</b> ☁ Overcast</button>
-  <button class="wbtn" data-w="rain"><b>4</b> 🌧 Rain</button>
-  <button class="wbtn" data-w="snow"><b>5</b> ❄ Snow</button>
-  <button class="wbtn" data-w="night"><b>6</b> 🌙 Night</button>
+<button class="wbtn" data-w="sunny"><b>1</b> ☀ 晴天</button><button class="wbtn" data-w="sunset"><b>2</b> 🌅 日落</button><button class="wbtn" data-w="overcast"><b>3</b> ☁ 阴天</button><button class="wbtn" data-w="rain"><b>4</b> 🌧 下雨</button><button class="wbtn" data-w="snow"><b>5</b> ❄ 下雪</button><button class="wbtn" data-w="night"><b>6</b> 🌙 夜晚</button>
 </div>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module" src="./js/main.js"></script>
 </body>
 </html>
