@@ -1,69 +1,51 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>都市人生 3D · AI Game</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>都市人生3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
-canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
-.card{background:#111b;padding:8px 10px;border:1px solid #ffffff25;border-radius:12px;backdrop-filter:blur(8px);font-size:12px}
-#hint{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#111c;padding:7px 12px;border-radius:18px;font-size:12px;white-space:nowrap;z-index:5}
-#joy{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff30;z-index:10}
-#knob{position:absolute;left:39px;top:39px;width:48px;height:48px;border-radius:50%;background:#ffffff70}
-#actions{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;z-index:10}
-button{border:1px solid #ffffff30;color:#fff;background:#111c;border-radius:14px;padding:12px 14px;font-weight:700;font-size:13px;backdrop-filter:blur(8px)}
-button:active{transform:scale(.95)}
-#panel{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,78vw);padding:11px 14px;background:#111d;border:1px solid #ffffff22;border-radius:15px;text-align:center;font-size:13px;display:none;z-index:20}
-#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;opacity:.35;z-index:4}
-#cross:before,#cross:after{content:"";position:absolute;background:#fff}
-#cross:before{width:18px;height:2px;top:8px}#cross:after{height:18px;width:2px;left:8px}
-</style>
-</head>
-<body>
-<div id="hud"><div class="card">💰 <b id="money">¥100,000</b></div><div class="card">📍 <span id="place">城市中心</span></div><div class="card">🕐 <span id="time">08:00</span></div></div>
-<div id="hint">左摇杆移动 · 右侧滑动转镜头 · 靠近 NPC 互动</div>
-<div id="cross"></div>
-<div id="joy"><div id="knob"></div></div>
-<div id="actions"><button id="interact">🤝 互动</button><button id="vehicle">🚗 上车</button><button id="work">💼 工作赚钱</button></div>
-<div id="panel"></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js"></script>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#78a9d0;font-family:Arial,sans-serif;touch-action:none}
+#ui{position:fixed;z-index:5;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;color:#fff}
+.card{background:#111b;padding:9px 12px;border-radius:12px}
+#joy{position:fixed;z-index:10;left:18px;bottom:25px;width:120px;height:120px;border-radius:50%;background:#ffffff22;border:2px solid #fff4}
+#knob{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#ffffff88}
+#buttons{position:fixed;z-index:10;right:15px;bottom:25px;display:flex;flex-direction:column;gap:8px}
+button{color:#fff;background:#111c;border:1px solid #fff4;border-radius:12px;padding:12px;font-weight:bold}
+#msg{position:fixed;z-index:20;left:50%;bottom:165px;transform:translateX(-50%);background:#111d;color:#fff;padding:10px 15px;border-radius:14px;display:none}
+</style></head><body>
+<div id="ui"><div class="card">💰 ¥<span id="money">100000</span></div><div class="card">🌆 都市人生</div><div class="card">🕐 <span id="time">08:00</span></div></div>
+<div id="joy"><div id="knob"></div></div><div id="buttons"><button id="interact">🤝 互动</button><button id="car">🚗 上车</button><button id="work">💼 工作</button></div><div id="msg"></div>
 <script>
-const moneyEl=document.getElementById('money'),placeEl=document.getElementById('place'),timeEl=document.getElementById('time'),panel=document.getElementById('panel');
-let money=100000, gameMinutes=480, msgTimer=0;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x79a9d0); scene.fog=new THREE.Fog(0x79a9d0,45,180);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
-let renderer; try { renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false}); } catch(e) { document.body.innerHTML='<div style="padding:30px;text-align:center;font-size:20px">当前设备暂不支持3D加速<br><br>请用 Safari/Chrome 最新版打开</div>'; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio,1)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=false; document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbfe6ff,0x527044,2.1));
-const sun=new THREE.DirectionalLight(0xffffff,2.3); sun.position.set(30,60,20); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0x5f944f,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function box(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color,roughness:.8}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function road(x,z,w,d){const r=box(x,.025,z,w,.05,d,0x30343a);for(let i=-w/2+5;i<w/2;i+=10)box(x+i,.055,z,4,.02,.18,0xe7d56a)}
-road(0,0,16,240);road(0,0,240,16);
-for(let x=-100;x<=100;x+=24)for(let z=-100;z<=100;z+=24){if(Math.abs(x)<12||Math.abs(z)<12)continue;const h=8+Math.random()*16;box(x,h/2,z,15,h,15,[0x7d8792,0x9b765c,0x667c8b,0xb08c6c][Math.floor(Math.random()*4)])}
-for(let i=0;i<10;i++){const x=-70+Math.random()*140,z=-70+Math.random()*140;box(x,.8,z,2,1.6,2,0x4f7f42);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.8,7,8),new THREE.MeshStandardMaterial({color:0x2f6e3d}));crown.position.set(x,5,z);crown.castShadow=true;scene.add(crown)}
-const player=new THREE.Group();const body=box(0,1,0,1.5,2,1,0x3182ce);body.position.y=1;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0xf0c39b}));head.position.y=2.35;head.castShadow=true;player.add(head);player.position.set(0,0,8);scene.add(player);
-const npcs=[];const npcNames=[['林雨晴','商务顾问',18,-8],['陈浩','豪车经销商',-18,10],['王经理','地产经纪',24,24],['小李','咖啡店老板',-24,-22]];
-for(const [name,job,x,z] of npcNames){const g=new THREE.Group();const b=box(0,1,0,1.2,2,1,0xd46a6a);b.position.y=1;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),new THREE.MeshStandardMaterial({color:0xf0c39b}));h.position.y=2.3;g.add(h);g.position.set(x,0,z);scene.add(g);npcs.push({g,name,job})}
-const cars=[];function car(x,z,color,name){const g=new THREE.Group();g.add(box(0,.65,0,3.2,1,5.2,color));g.add(box(0,1.25,.2,2.5,.8,2.3,0x263746));g.position.set(x,0,z);scene.add(g);cars.push({g,name,occupied:false})}car(8,25,0xd63d3d,'红色跑车');car(-10,-24,0x222831,'黑色豪车');car(30,-12,0xd5ad32,'金色豪车');
-let joy={x:0,y:0,active:false};const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
-function joyMove(e){const r=joyEl.getBoundingClientRect(),x=e.clientX-r.left-64,y=e.clientY-r.top-64,d=Math.hypot(x,y),m=48;joy.x=x/(Math.max(d,m));joy.y=y/(Math.max(d,m));knob.style.transform='translate('+Math.max(-48,Math.min(48,x))+'px,'+Math.max(-48,Math.min(48,y))+'px)'}
-joyEl.addEventListener('pointerdown',e=>{joy.active=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});joyEl.addEventListener('pointermove',e=>joy.active&&joyMove(e));joyEl.addEventListener('pointerup',()=>{joy.active=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'});
-let dragging=false,lastX=0,yaw=0,pitch=.35;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<170||e.clientY>innerHeight-180)return;dragging=true;lastX=e.clientX});
-renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;yaw-=dx*.008});
-addEventListener('pointerup',()=>dragging=false);
-function nearNpc(){let best=null,bd=4;for(const n of npcs){const dx=player.position.x-n.g.position.x,dz=player.position.z-n.g.position.z,d=Math.hypot(dx,dz);if(d<bd){bd=d;best=n}}return best}function nearCar(){let best=null,bd=5;for(const car of cars){const dx=player.position.x-car.g.position.x,dz=player.position.z-car.g.position.z,d=Math.hypot(dx,dz);if(d<bd){bd=d;best=car}}return best}
-function show(s){panel.textContent=s;panel.style.display='block';msgTimer=2.7}
-function interact(){const n=nearNpc();if(n){const gain=Math.floor(500+Math.random()*1800);money+=gain;show('与 '+n.name+'（'+n.job+'）交流，获得商业机会 +¥'+gain)}else show('靠近 NPC 后再点击互动。')}
-let drivingCar=null;function vehicle(){if(drivingCar){player.visible=true;drivingCar.g.position.copy(player.position);drivingCar.g.position.z+=4;drivingCar.occupied=false;show('你下车了。');drivingCar=null;return}const car=nearCar();if(!car){show('靠近车辆后再点击上车。');return}drivingCar=car;car.occupied=true;player.visible=false;show('已进入 '+car.name+'，摇杆可以驾驶。')}function work(){const gain=Math.floor(800+Math.random()*2200);money+=gain;show('完成城市任务，收入 +¥'+gain)}
-document.getElementById('interact').onclick=interact;document.getElementById('vehicle').onclick=vehicle;document.getElementById('work').onclick=work;
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let dx=joy.x,dy=joy.y;const len=Math.hypot(dx,dy);if(len>.05){dx/=len;dy/=len;const speed=(drivingCar?14:7)*dt;if(drivingCar){drivingCar.g.position.x+=dx*speed;drivingCar.g.position.z+=dy*speed;drivingCar.g.rotation.y=Math.atan2(dx,dy);player.position.copy(drivingCar.g.position);player.position.y=0}else{player.position.x+=dx*speed;player.position.z+=dy*speed;player.rotation.y=Math.atan2(dx,dy)}}player.position.x=Math.max(-115,Math.min(115,player.position.x));player.position.z=Math.max(-115,Math.min(115,player.position.z));if(drivingCar)drivingCar.g.position.copy(player.position);
-const behind=new THREE.Vector3(0,4.2,7.5);behind.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const target=player.position.clone().add(new THREE.Vector3(0,1.2,0));camera.position.lerp(target.clone().add(behind),.12);camera.lookAt(target);
-gameMinutes+=dt*2; if(gameMinutes>=1440)gameMinutes-=1440;moneyEl.textContent='¥'+money.toLocaleString('zh-CN');timeEl.textContent=String(Math.floor(gameMinutes/60)).padStart(2,'0')+':'+String(Math.floor(gameMinutes%60)).padStart(2,'0');const n=nearNpc();placeEl.textContent=n?n.name+'附近':(player.position.z< -45?'商业区':player.position.x>35?'豪宅区':'城市中心');if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)panel.style.display='none'}renderer.render(scene,camera)}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});animate();
-</script>
-</body></html>
+(function(){
+function load(src,next){
+ var s=document.createElement('script');s.src=src;s.onload=start;s.onerror=function(){if(next)load(next,null);else fallback()};document.head.appendChild(s)
+}
+function fallback(){document.body.innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:white;font-size:20px;padding:30px">3D引擎加载失败。<br><br>请刷新一次，或用 Safari/Chrome 打开。<br><br>如果仍然黑屏，我会给你换成无需外部3D引擎的版本。</div>'}
+function start(){
+if(!window.THREE){fallback();return}
+try{
+var T=THREE,scene=new T.Scene();scene.background=new T.Color(0x79a9d0);
+var camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
+var renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);document.body.insertBefore(renderer.domElement,document.body.firstChild);
+scene.add(new T.HemisphereLight(0xffffff,0x668855,2));
+var ground=new T.Mesh(new T.PlaneGeometry(220,220),new T.MeshBasicMaterial({color:0x57934d}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+function cube(x,y,z,a,b,c,col){var m=new T.Mesh(new T.BoxGeometry(a,b,c),new T.MeshLambertMaterial({color:col}));m.position.set(x,y,z);scene.add(m);return m}
+for(var x=-90;x<=90;x+=20)for(var z=-90;z<=90;z+=20){if(Math.abs(x)<10||Math.abs(z)<10)continue;cube(x,6+Math.random()*5,z,14,12+Math.random()*10,14,0x777777+Math.floor(Math.random()*3)*0x111111)}
+cube(0,.05,0,14,.1,220,0x30343a);cube(0,.06,0,220,.1,14,0x30343a);
+var player=cube(0,1,8,1.5,2,1,0x2780d0);
+var npcs=[cube(18,1,-8,1.2,2,1,0xd66a6a),cube(-18,1,10,1.2,2,1,0xd66a6a)];
+var cars=[cube(8,.7,25,3.2,1.2,5.2,0xd63d3d),cube(-10,.7,-24,3.2,1.2,5.2,0x222831)];
+var driving=false,joyX=0,joyY=0,yaw=0,money=100000;
+var joy=document.getElementById('joy'),knob=document.getElementById('knob');
+function jm(e){var r=joy.getBoundingClientRect(),x=e.clientX-r.left-60,y=e.clientY-r.top-60,d=Math.hypot(x,y)||1,m=Math.min(d,45);joyX=x/d;joyY=y/d;knob.style.transform='translate('+joyX*m+'px,'+joyY*m+'px)'}
+joy.onpointerdown=function(e){joy.setPointerCapture(e.pointerId);jm(e)};joy.onpointermove=function(e){if(e.buttons)jm(e)};joy.onpointerup=function(){joyX=joyY=0;knob.style.transform='translate(0,0)'};
+var lastX=0,drag=false;renderer.domElement.onpointerdown=function(e){if(e.clientX>170){drag=true;lastX=e.clientX}};renderer.domElement.onpointermove=function(e){if(drag){yaw-=(e.clientX-lastX)*.008;lastX=e.clientX}};onpointerup=function(){drag=false};
+function msg(s){var e=document.getElementById('msg');e.textContent=s;e.style.display='block';setTimeout(function(){e.style.display='none'},1800)}
+document.getElementById('work').onclick=function(){money+=1000;document.getElementById('money').textContent=money.toLocaleString();msg('完成工作 +¥1000')};
+document.getElementById('interact').onclick=function(){money+=800;document.getElementById('money').textContent=money.toLocaleString();msg('与NPC交流 +¥800')};
+document.getElementById('car').onclick=function(){driving=!driving;msg(driving?'已上车，可以驾驶':'已下车')};
+var last=performance.now(),mins=480;
+function loop(t){requestAnimationFrame(loop);var dt=Math.min((t-last)/1000,.05);last=t;player.position.x+=joyX*(driving?12:6)*dt;player.position.z+=joyY*(driving?12:6)*dt;player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));if(driving){cars[0].position.copy(player.position);cars[0].position.y=.7}
+var off=new T.Vector3(0,4,7).applyAxisAngle(new T.Vector3(0,1,0),yaw);camera.position.lerp(player.position.clone().add(off),.15);camera.lookAt(player.position.x,player.position.y+1,player.position.z);mins+=dt*2;if(mins>=1440)mins-=1440;document.getElementById('time').textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(Math.floor(mins%60)).padStart(2,'0');renderer.render(scene,camera)}requestAnimationFrame(loop)
+}catch(e){fallback()}
+}
+load('https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js','https://unpkg.com/three@0.172.0/build/three.min.js');
+})();
+</script></body></html>
